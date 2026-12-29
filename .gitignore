@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+data/
+*.log
+.impeccable/
+.vitest
+
+# Personal: written before the setup screens existed, read once to fill them in.
+offices.json

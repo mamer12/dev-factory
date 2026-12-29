@@ -1,0 +1,86 @@
+/* Glass: only what floats over the town. Rows, fields and buttons on it stay plain, and glass never lies on glass. See docs/ui-study.md. */
+:root {
+  --blur: 22px; --glass-part: 76%; --sheet-part: 86%; --glass-soft-ink: #434a5c;
+  --glass: color-mix(in srgb, var(--paper) var(--glass-part), transparent);
+  --rim: inset 0 1px 0 #ffffffc9, inset 0 0 0 0.5px #ffffff8c, inset 0 -1px 1px #ffffff40, 0 1px 2px #1c21301a, 0 12px 36px #1c213029;
+}
+:is(.switch, .views, .up, .right > button, .dock, .brief, .panel, .menu, .finder, .handovers, .use, .hint, .chatter, .lift, .setup) {
+  --soft-ink: var(--glass-soft-ink);
+  background: linear-gradient(165deg, #ffffff5c, #ffffff00 46%), var(--glass);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.8); backdrop-filter: blur(var(--blur)) saturate(1.8);
+  box-shadow: var(--rim);
+}
+:is(.switch, .views, .up, .right > button) { border-radius: 99px; }
+.switch button, .views button { border-radius: 99px; }
+.dock { border-radius: 26px; } .dock button { border-radius: 21px; }
+.brief, .menu, .handovers { border-radius: 24px; }
+.panel, .setup, .finder { border-radius: 28px; }
+
+/* A see-through panel shows the words behind it, so glass unrolls in its place. Starting outside the page would scroll it sideways when the heading gets the focus. */
+.panel { animation-name: unroll; }
+@keyframes unroll { from { clip-path: inset(0 0 0 100% round 28px); } to { clip-path: inset(-60px round 28px); } }
+@media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
+.panel .to-chat { background: color-mix(in srgb, var(--accent) 13%, var(--paper)); color: color-mix(in srgb, var(--accent) 82%, #000); }
+
+/* Full pages: a thick sheet over the still town. */
+.list, .list.chats { background: color-mix(in srgb, var(--paper) var(--sheet-part), transparent); -webkit-backdrop-filter: blur(38px) saturate(1.6); backdrop-filter: blur(38px) saturate(1.6); --soft-ink: var(--glass-soft-ink); }
+.stage[inert] { visibility: visible; pointer-events: none; }
+
+[data-busy] { --blur: 10px; }
+[data-solid] { --glass-part: 100%; --sheet-part: 100%; }
+[data-solid] :is(.switch, .views, .up, .right > button, .dock, .brief, .panel, .menu, .finder, .handovers, .use, .hint, .chatter, .lift, .setup, .list) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-part: 100%; --sheet-part: 100%; }
+  :is(.switch, .views, .up, .right > button, .dock, .brief, .panel, .menu, .finder, .handovers, .use, .hint, .chatter, .lift, .setup, .list) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Follow: all agents, most urgent first */
+.sorts { display: flex; padding: 3px; border-radius: 99px; background: var(--press); }
+.sorts button { min-height: 40px; padding: 0 17px; border-radius: 99px; font-weight: 500; color: var(--soft-ink); transition: background-color 180ms, color 180ms; }
+.sorts button[aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px #1c213026; }
+.follow { margin-top: 18px; }
+.follow .scale { display: flex; justify-content: space-between; width: 230px; margin: 0 104px 0 auto; font-size: 12px; color: var(--soft-ink); }
+.follow section { margin-top: 26px; --c: var(--quiet); }
+.follow section:first-of-type { margin-top: 6px; }
+.follow section[data-state='needs_you'] { --c: var(--need); } .follow section[data-state='working'] { --c: var(--live); }
+.follow section[data-state='waiting_helper'] { --c: #f0a020; } .follow section[data-state='finished'] { --c: var(--done); }
+.follow h2 { display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--line); }
+.follow h2 i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.follow h2 span { margin: 0; }
+.list .follow li button { grid-template-columns: 190px minmax(0, 1fr) 230px 88px; align-items: center; min-height: 58px; padding: 8px; background: none; box-shadow: none; }
+.list .follow section[data-state='needs_you'] li button { background: color-mix(in srgb, var(--need) 9%, transparent); }
+.list .follow li button:hover { background: var(--press); filter: none; }
+.follow .who { display: grid; min-width: 0; } .follow .who b { font-weight: 600; } .follow .who span { font-size: 13px; color: var(--soft-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.follow .doing { overflow: hidden; } .follow .doing small { display: block; font-size: 13px; color: var(--soft-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.follow .day { position: relative; height: 8px; border-radius: 99px; background: var(--press); overflow: hidden; }
+.follow .day i { position: absolute; inset-block: 0; border-radius: 99px; background: var(--c); }
+.follow section[data-state='working'] .day i::after { content: ''; position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(90deg, transparent 40%, #ffffff9c, transparent) 0 0 / 200% 100%; animation: along 2.6s linear infinite; }
+@keyframes along { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+.follow .plain { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .follow .day i::after { animation: none !important; background: none !important; } }
+@media (max-width: 820px) {
+  .follow .scale { display: none; }
+  .list .follow li button { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .follow .doing { grid-column: 1 / -1; grid-row: 2; } .follow .day { grid-column: 1 / -1; }
+}
+
+/* What an agent has done */
+.history { margin-top: 24px; }
+.history h3 { font-size: 16px; font-weight: 600; }
+.history blockquote { margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--line); line-height: 1.45; overflow-wrap: anywhere; }
+.history ol { list-style: none; margin: 12px 0 0; padding: 0; }
+.history li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 0 0 14px 20px; --c: var(--quiet); }
+.history li::before { content: ''; position: absolute; left: 0; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.history li:not(:last-child)::after { content: ''; position: absolute; left: 4px; top: 19px; bottom: -2px; width: 1px; background: var(--line); }
+.history li[data-kind='saved'] { --c: var(--done); } .history li:is([data-kind='gave'], [data-kind='got']) { --c: #f0a020; } .history li:is([data-kind='back'], [data-kind='ended']) { --c: var(--live); }
+.history li p { grid-column: 1; grid-row: 1; line-height: 1.4; overflow-wrap: anywhere; }
+.history li time { grid-column: 2; grid-row: 1; font-size: 13px; line-height: 1.7; color: var(--soft-ink); white-space: nowrap; }
+.history li small { grid-column: 1 / -1; font-size: 13px; color: var(--soft-ink); }
+.ask .openers { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.ask .openers button { min-height: 34px; padding: 0 12px; border-radius: 99px; background: var(--press); font-size: 14px; }
+.ask .openers button:hover { background: var(--line); }
+
+/* On a phone the title and the two choices each keep to one line. */
+@media (max-width: 480px) {
+  .list h1 { font-size: 26px; white-space: nowrap; }
+  .sorts button { padding: 0 13px; white-space: nowrap; }
+}
